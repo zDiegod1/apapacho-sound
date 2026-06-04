@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apapacho Sound — Para que tu corazón nunca se sienta solo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #1a1c20;
+  --surface: #22252b;
+  --surface2: #2a2e36;
+  --surface3: #32363f;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8eaed;
+  --text-muted: #8b919e;
+  --text-dim: #555d6b;
+  --accent: #A8E6CF;
+  --accent-glow: rgba(168,230,207,0.12);
+  --player-h: 76px;
+  --header-h: 64px;
+  --sidebar-w: 220px;
+  --panel-w: 280px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.25,0.46,0.45,0.94);
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+body.theme-alegria  { --accent: #FFD166; --accent-glow: rgba(255,209,102,0.12); }
+body.theme-tristeza { --accent: #4a9eca; --accent-glow: rgba(74,158,202,0.12); }
+body.theme-calma    { --accent: #A8E6CF; --accent-glow: rgba(168,230,207,0.12); }
+body.theme-amor     { --accent: #F4A261; --accent-glow: rgba(244,162,97,0.12); }
+body.theme-enojo    { --accent: #E63946; --accent-glow: rgba(230,57,70,0.12); }
+body.theme-miedo    { --accent: #9b7fd4; --accent-glow: rgba(155,127,212,0.12); }
+html,body { height:100%; overflow:hidden; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  transition: background 0.4s var(--ease);
+}
+h1,h2,h3,h4 { font-family: var(--font-display); line-height:1.3; }
+a { color:var(--accent); text-decoration:none; transition:color 0.3s var(--ease); }
+a:hover { opacity:0.85; }
+button { font-family:var(--font-body); cursor:pointer; border:none; outline:none; }
+input,textarea { font-family:var(--font-body); outline:none; }
+
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:4px; }
+
+header, aside, .mood-pill, .song-card, .nav-tab, .progress-fill,
+.progress-thumb, .filter-btn, .com-tab, .heart-btn, .emoji-badge,
+.primary-btn, .testimonial, .post-card, .jam-card, .reto-card, .article-card,
+.team-card, .about-card, .mood-selector-card, .volume-slider, .svg-logo * {
+  transition: all 0.4s var(--ease);
+}
+
+#app { display:flex; flex-direction:column; height:100vh; }
+header {
+  height:var(--header-h); padding:0 20px;
+  display:flex; align-items:center; gap:16px;
+  background:rgba(26,28,32,0.92); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  position:relative; z-index:100; flex-shrink:0;
+}
+header .logo { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+header .logo svg { width:36px; height:36px; }
+header .logo span { font-family:var(--font-display); font-size:20px; }
+.header-nav { display:flex; gap:4px; flex:1; justify-content:center; }
+.header-nav .nav-tab {
+  padding:8px 16px; border-radius:20px; font-size:14px; font-weight:500;
+  background:transparent; color:var(--text-muted); white-space:nowrap;
+}
+.header-nav .nav-tab.active { background:var(--accent); color:#1a1c20; }
+.header-nav .nav-tab:not(.active):hover { color:var(--text); background:var(--surface2); }
+.header-actions { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+.header-actions .notif { position:relative; width:20px; height:20px; cursor:pointer; }
+.header-actions .notif svg { width:20px; height:20px; fill:var(--text-muted); transition:fill 0.3s var(--ease); }
+.header-actions .notif:hover svg { fill:var(--text); }
+.header-actions .notif .dot { position:absolute; top:0; right:0; width:8px; height:8px; background:#E63946; border-radius:50%; }
+.header-actions .search-btn { cursor:pointer; }
+.header-actions .search-btn svg { width:18px; height:18px; fill:var(--text-muted); transition:fill 0.3s var(--ease); }
+.header-actions .search-btn:hover svg { fill:var(--text); }
+.header-actions .avatar { width:32px; height:32px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; cursor:pointer; border:2px solid var(--border); transition:border-color 0.3s var(--ease); }
+.header-actions .avatar:hover { border-color:var(--accent); }
+
+.main-wrap { display:flex; flex:1; overflow:hidden; }
+aside {
+  width:var(--sidebar-w); flex-shrink:0;
+  background:var(--surface); border-right:1px solid var(--border);
+  padding:16px 12px; display:flex; flex-direction:column; gap:20px;
+  overflow-y:auto;
+}
+aside .sidebar-section h4 { font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:10px; font-family:var(--font-body); font-weight:600; }
+.sidebar-menu { display:flex; flex-direction:column; gap:2px; }
+.sidebar-menu .side-item {
+  display:flex; align-items:center; gap:10px; padding:8px 10px;
+  border-radius:var(--radius-sm); font-size:14px; color:var(--text-muted); cursor:pointer;
+  transition:background 0.2s, color 0.2s;
+}
+.sidebar-menu .side-item:hover { background:var(--surface2); color:var(--text); }
+.sidebar-menu .side-item.active { background:var(--surface2); color:var(--text); }
+
+.mood-quick { display:flex; flex-direction:column; gap:6px; }
+.mood-quick .mood-pill-sm {
+  display:flex; align-items:center; gap:8px; padding:7px 10px;
+  border-radius:var(--radius-sm); cursor:pointer; font-size:13px; color:var(--text-muted);
+  transition:background 0.2s, color 0.2s;
+}
+.mood-quick .mood-pill-sm:hover { background:var(--surface2); color:var(--text); }
+.mood-quick .mood-pill-sm .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+.friends-list { display:flex; flex-direction:column; gap:8px; }
+.friends-list .fr { display:flex; align-items:center; gap:8px; }
+.friends-list .fr .av { width:28px; height:28px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; position:relative; flex-shrink:0; }
+.friends-list .fr .av .online { position:absolute; bottom:0; right:0; width:8px; height:8px; background:#4CAF50; border-radius:50%; border:2px solid var(--surface); }
+.friends-list .fr .fname { font-size:13px; color:var(--text-muted); }
+
+main { flex:1; overflow-y:auto; padding:0; }
+.page { display:none; padding:32px 32px 100px; animation:fadeIn 0.4s var(--ease); }
+.page.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+.right-panel {
+  width:var(--panel-w); flex-shrink:0; background:var(--surface);
+  border-left:1px solid var(--border); padding:20px 16px; overflow-y:auto;
+  display:flex; flex-direction:column; gap:20px;
+}
+.right-panel h4 { font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-dim); font-family:var(--font-body); font-weight:600; margin-bottom:10px; }
+.rp-now .rp-cover { width:100%; aspect-ratio:1; border-radius:var(--radius); background:var(--surface2); margin-bottom:12px; display:flex; align-items:center; justify-content:center; }
+.rp-now .rp-cover .grad-circle { width:64px; height:64px; border-radius:50%; background:conic-gradient(var(--accent) 0deg, var(--surface3) 0deg); transition:background 0.4s var(--ease); }
+.rp-queue .q-item { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.rp-queue .q-item .q-num { color:var(--text-dim); width:20px; text-align:right; }
+.rp-queue .q-item .q-info { flex:1; }
+.rp-queue .q-item .q-info .q-title { font-weight:500; }
+.rp-queue .q-item .q-info .q-artist { color:var(--text-muted); font-size:12px; }
+.rp-queue .q-item .q-dot { width:8px; height:8px; border-radius:50%; background:var(--surface3); transition:background 0.3s var(--ease); flex-shrink:0; }
+.rp-queue .q-item.active { color:var(--accent); }
+.rp-queue .q-item.active .q-info .q-title { color:var(--accent); }
+.rp-queue .q-item.active .q-dot { background:var(--accent); }
+
+#player {
+  height:var(--player-h); padding:0 20px;
+  background:var(--surface); border-top:1px solid var(--border);
+  display:flex; align-items:center; gap:16px; flex-shrink:0;
+  position:relative; z-index:100;
+}
+.player-left { display:flex; align-items:center; gap:12px; width:280px; flex-shrink:0; }
+.player-left .p-cover { width:46px; height:46px; border-radius:8px; background:var(--surface2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.player-left .p-cover .p-bar { width:20px; height:20px; border-radius:4px; background:var(--accent); opacity:0.6; transition:background 0.3s var(--ease); }
+.player-left .p-info { flex:1; min-width:0; }
+.player-left .p-info .p-title { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-left .p-info .p-artist { font-size:12px; color:var(--text-muted); }
+.player-left .p-heart { font-size:18px; cursor:pointer; background:none; color:var(--text-muted); padding:4px; transition:color 0.3s var(--ease); }
+.player-left .p-heart.liked { color:var(--accent); }
+.player-center { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; max-width:600px; margin:0 auto; }
+.player-controls { display:flex; align-items:center; gap:12px; }
+.player-controls button { background:none; color:var(--text-muted); font-size:16px; padding:4px; transition:color 0.2s; }
+.player-controls button:hover { color:var(--text); }
+.player-controls .play-main {
+  width:36px; height:36px; border-radius:50%; background:var(--accent);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  transition:background 0.3s var(--ease), transform 0.2s;
+}
+.player-controls .play-main:hover { transform:scale(1.05); }
+.player-controls .play-main svg { width:16px; height:16px; fill:#1a1c20; }
+.player-progress { width:100%; display:flex; align-items:center; gap:10px; }
+.player-progress .time { font-size:11px; color:var(--text-dim); font-family:monospace; min-width:36px; }
+.progress-track {
+  flex:1; height:3px; background:var(--surface3); border-radius:2px; position:relative; cursor:pointer;
+  transition:height 0.15s;
+}
+.progress-track:hover { height:5px; }
+.progress-fill {
+  height:100%; background:var(--accent); border-radius:2px; width:0%; position:relative;
+}
+.progress-thumb {
+  width:12px; height:12px; border-radius:50%; background:var(--accent); position:absolute;
+  right:-6px; top:50%; transform:translateY(-50%); opacity:0; transition:opacity 0.15s;
+}
+.progress-track:hover .progress-thumb { opacity:1; }
+.player-right { display:flex; align-items:center; gap:8px; width:200px; justify-content:flex-end; flex-shrink:0; }
+.player-right svg { width:18px; height:18px; fill:var(--text-muted); }
+.player-right input[type="range"] { width:100px; -webkit-appearance:none; appearance:none; height:4px; background:var(--surface3); border-radius:2px; accent-color:var(--accent); transition:accent-color 0.4s var(--ease); }
+.player-right input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); cursor:pointer; transition:background 0.3s var(--ease); }
+
+.primary-btn {
+  display:inline-flex; align-items:center; gap:8px; padding:12px 24px;
+  border-radius:30px; background:var(--accent); color:#1a1c20; font-weight:600; font-size:15px;
+  transition:transform 0.2s, box-shadow 0.2s, background 0.3s var(--ease);
+}
+.primary-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px var(--accent-glow); }
+.secondary-btn {
+  display:inline-flex; align-items:center; gap:8px; padding:12px 24px;
+  border-radius:30px; background:transparent; color:var(--text); font-weight:500; font-size:15px;
+  border:1px solid var(--border); transition:background 0.2s, border-color 0.2s;
+}
+.secondary-btn:hover { background:var(--surface2); border-color:var(--text-muted); }
+
+.hero { position:relative; padding:48px 0 32px; margin-bottom:24px; }
+.hero-blob {
+  position:absolute; top:-60px; right:-40px; width:320px; height:320px;
+  border-radius:50%; background:radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  animation:float 6s ease-in-out infinite; pointer-events:none;
+}
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+.hero .hero-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; background:var(--surface2); font-size:13px; color:var(--text-muted); margin-bottom:16px; animation:fadeIn 0.5s var(--ease) both; animation-delay:0.1s; }
+.hero h1 { font-size:2.5rem; max-width:620px; margin-bottom:12px; animation:fadeIn 0.5s var(--ease) both; animation-delay:0.2s; }
+.hero h1 i { color:var(--accent); font-style:italic; }
+.hero .hero-sub { color:var(--text-muted); font-size:16px; max-width:480px; margin-bottom:24px; animation:fadeIn 0.5s var(--ease) both; animation-delay:0.3s; }
+.hero .hero-actions { display:flex; gap:12px; flex-wrap:wrap; animation:fadeIn 0.5s var(--ease) both; animation-delay:0.4s; }
+
+.mood-row { display:flex; gap:10px; margin-bottom:32px; flex-wrap:wrap; }
+.mood-pill {
+  display:flex; align-items:center; gap:8px; padding:10px 18px;
+  border-radius:30px; background:var(--surface2); border:1px solid var(--border);
+  font-size:14px; cursor:pointer; color:var(--text-muted); transition:transform 0.2s, background 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.mood-pill:hover { transform:scale(1.05); background:var(--surface3); }
+.mood-pill .mdot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.mood-pill.active { background:var(--accent-glow); border-color:var(--accent); color:var(--text); }
+
+.section-title { font-size:22px; margin-bottom:16px; }
+.section-title .sub { font-size:14px; color:var(--text-muted); font-family:var(--font-body); font-weight:400; display:block; }
+
+.mood-carousel-section { margin-bottom:28px; }
+.mood-carousel-section .mc-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.mood-carousel-section .mc-header .mc-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+.mood-carousel-section .mc-header h3 { font-size:17px; font-family:var(--font-display); }
+
+.carousel { display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+.carousel::-webkit-scrollbar { display:none; }
+.playlist-card {
+  min-width:200px; max-width:200px; height:180px; border-radius:var(--radius); padding:16px;
+  display:flex; flex-direction:column; justify-content:flex-end; position:relative;
+  cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+  text-decoration:none; color:var(--text);
+}
+.playlist-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px var(--accent-glow); }
+.playlist-card .pl-platform { font-size:11px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.06em; }
+.playlist-card .pl-title { font-weight:600; font-size:14px; }
+.playlist-card .pl-accent-line { width:24px; height:3px; border-radius:2px; margin-bottom:8px; transition:background 0.3s var(--ease); }
+
+.event-banner {
+  display:flex; align-items:center; gap:20px;
+  padding:20px 24px; margin-bottom:28px;
+  border-radius:var(--radius);
+  background:linear-gradient(135deg, var(--accent-glow) 0%, transparent 100%);
+  border:1px solid var(--accent-glow);
+  position:relative; overflow:hidden;
+  box-shadow:0 0 30px -10px var(--accent);
+  transition:box-shadow 0.4s var(--ease);
+}
+.event-banner:hover { box-shadow:0 0 44px -6px var(--accent); }
+.event-banner::before {
+  content:''; position:absolute; top:0; left:0; width:6px; height:100%;
+  background:var(--accent); box-shadow:0 0 10px var(--accent);
+}
+.event-banner .eb-icon {
+  width:52px; height:52px; border-radius:50%;
+  background:var(--accent); display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; color:#1a1c20; box-shadow:0 0 20px var(--accent-glow);
+}
+.event-banner .eb-body { flex:1; min-width:0; z-index:1; }
+.event-banner .eb-body .eb-title {
+  font-family:var(--font-display); font-size:18px; font-weight:700; margin-bottom:4px;
+  color:var(--accent);
+}
+.event-banner .eb-body .eb-desc { font-size:13px; color:var(--text-muted); line-height:1.6; }
+.event-banner .eb-body .eb-desc strong { color:var(--text); font-weight:600; }
+.event-banner .eb-cta { flex-shrink:0; z-index:1; }
+.event-banner .eb-cta .eb-btn {
+  padding:10px 22px; border-radius:20px; background:var(--accent); color:#1a1c20;
+  font-weight:700; font-size:13px; transition:transform 0.2s, box-shadow 0.2s;
+  display:inline-block; cursor:default;
+}
+.event-banner .eb-cta .eb-btn:hover { transform:translateY(-2px); box-shadow:0 6px 24px var(--accent-glow); }
+
+.testimonios { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
+.testimonial { padding:16px; border-left:2px solid var(--border); transition:border-color 0.3s var(--ease); }
+.testimonial:hover { border-color:var(--accent); }
+.testimonial .t-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.testimonial .t-av { width:36px; height:36px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:14px; }
+.testimonial .t-name { font-weight:600; font-size:14px; }
+.testimonial .t-text { font-size:14px; color:var(--text-muted); line-height:1.7; }
+
+.filter-row { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.filter-btn {
+  padding:8px 16px; border-radius:20px; font-size:13px; font-weight:500;
+  background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); cursor:pointer;
+}
+.filter-btn:hover { background:var(--surface3); }
+.filter-btn.active { background:var(--accent-glow); border-color:var(--accent); color:var(--accent); }
+.song-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:16px; }
+.song-card {
+  background:var(--surface2); border-radius:var(--radius); overflow:hidden;
+  cursor:pointer; transition:transform 0.2s, box-shadow 0.2s, border 0.3s var(--ease);
+  border:1px solid transparent;
+}
+.song-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,0.4); }
+.song-card.playing { border-color:var(--accent); box-shadow:0 0 20px var(--accent-glow); }
+.song-card .s-cover {
+  height:150px; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.song-card .s-cover .s-overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,0.5); display:flex;
+  align-items:center; justify-content:center; font-size:32px; opacity:0; transition:opacity 0.2s;
+  color:#fff;
+}
+.song-card:hover .s-cover .s-overlay { opacity:1; }
+.song-card .s-cover .s-gradient-bar { width:40px; height:40px; border-radius:6px; opacity:0.7; }
+.song-card .s-body { padding:12px; }
+.song-card .s-body .s-title { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.song-card .s-body .s-artist { font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.song-card .s-body .s-footer { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+.song-card .s-body .s-footer .emoji-badge { padding:3px 10px; border-radius:12px; font-size:11px; font-weight:500; background:var(--surface3); color:var(--text-muted); }
+.song-card .s-body .s-footer .heart-btn { background:none; font-size:16px; cursor:pointer; transition:transform 0.2s; }
+.song-card .s-body .s-footer .heart-btn:hover { transform:scale(1.2); }
+.song-card .s-body .s-footer .heart-btn.liked { color:var(--accent); }
+
+.waveform { display:flex; align-items:flex-end; gap:2px; height:32px; margin-top:8px; }
+.waveform .bar {
+  width:3px; border-radius:2px; background:var(--surface3); flex-shrink:0;
+  transition:background 0.3s var(--ease);
+  animation:wobble 0.6s ease-in-out infinite alternate;
+  animation-play-state:paused;
+}
+.song-card.playing .waveform .bar { background:var(--accent); animation-play-state:running; }
+.song-card:hover .waveform .bar { background:var(--accent); }
+@keyframes wobble { 0% { transform:scaleY(0.5); } 100% { transform:scaleY(1); } }
+
+.perfil-header { display:flex; gap:24px; align-items:center; margin-bottom:32px; }
+.perfil-header .pf-av { width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#F4A261); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.perfil-header .pf-av .pf-initial { font-family:var(--font-display); font-size:36px; font-weight:700; color:#1a1c20; }
+.perfil-header .pf-info h2 { font-size:24px; }
+.perfil-header .pf-info .pf-loc { color:var(--text-muted); font-size:14px; }
+.perfil-header .pf-info .pf-stats { display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--text-muted); }
+.perfil-header .pf-info .pf-stats span strong { color:var(--text); font-weight:600; }
+.mood-selector-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:32px; }
+.mood-selector-card {
+  padding:16px; border-radius:var(--radius); background:var(--surface2);
+  border:2px solid var(--border); text-align:center; cursor:pointer; transition:border-color 0.3s var(--ease), transform 0.2s;
+}
+.mood-selector-card:hover { transform:translateY(-2px); }
+.mood-selector-card.selected { border-color:var(--accent); background:var(--accent-glow); }
+.mood-selector-card .ms-dot { width:32px; height:32px; border-radius:50%; margin:0 auto 8px; }
+.mood-selector-card .ms-name { font-size:14px; font-weight:500; }
+.hoy-siento { text-align:center; font-size:16px; color:var(--text-muted); margin-bottom:16px; }
+.hoy-siento strong { color:var(--text); }
+
+.saved-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:12px; margin-bottom:32px; }
+.saved-card { display:flex; align-items:center; gap:12px; padding:10px; border-radius:var(--radius-sm); background:var(--surface2); }
+.saved-card .sc-dot { width:28px; height:28px; border-radius:6px; flex-shrink:0; }
+.saved-card .sc-info { flex:1; min-width:0; }
+.saved-card .sc-info .sc-title { font-weight:500; font-size:14px; }
+.saved-card .sc-info .sc-artist { font-size:12px; color:var(--text-muted); }
+
+.amigos-red { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.amigo-card { display:flex; align-items:center; gap:10px; padding:10px; border-radius:var(--radius-sm); background:var(--surface2); }
+.amigo-card .ac-av { width:36px; height:36px; border-radius:50%; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-weight:600; }
+.amigo-card .ac-info { flex:1; min-width:0; }
+.amigo-card .ac-info .ac-name { font-weight:500; font-size:13px; }
+.amigo-card .ac-info .ac-listening { font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.amigo-card .ac-badge { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:500; }
+
+.com-tabs { display:flex; gap:4px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:0; }
+.com-tab {
+  padding:10px 18px; font-size:14px; font-weight:500; color:var(--text-muted);
+  background:none; border-bottom:2px solid transparent; transition:color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.com-tab:hover { color:var(--text); }
+.com-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.com-content { display:none; animation:fadeIn 0.3s var(--ease); }
+.com-content.active { display:block; }
+
+.post-card { padding:16px 0; border-bottom:1px solid var(--border); }
+.post-card .pc-head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.post-card .pc-head .pc-av { width:32px; height:32px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
+.post-card .pc-head .pc-name { font-weight:600; font-size:14px; }
+.post-card .pc-head .pc-badge { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:500; }
+.post-card .pc-head .pc-time { font-size:12px; color:var(--text-dim); }
+.post-card .pc-text { font-size:14px; color:var(--text-muted); margin-bottom:10px; line-height:1.7; }
+.post-card .pc-song { display:flex; align-items:center; gap:12px; padding:10px; border-radius:var(--radius-sm); background:var(--surface2); }
+.post-card .pc-song .ps-dot { width:28px; height:28px; border-radius:6px; flex-shrink:0; }
+.post-card .pc-song .ps-info { flex:1; }
+.post-card .pc-song .ps-info .ps-title { font-weight:500; font-size:13px; }
+.post-card .pc-song .ps-info .ps-artist { font-size:12px; color:var(--text-muted); }
+.post-card .pc-song .ps-play { width:32px; height:32px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px; color:#1a1c20; transition:transform 0.2s; font-family:monospace; }
+.post-card .pc-song .ps-play:hover { transform:scale(1.08); }
+.post-card .pc-actions { display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--text-muted); }
+.post-card .pc-actions span { cursor:pointer; transition:color 0.2s; }
+.post-card .pc-actions span:hover { color:var(--accent); }
+
+.com-stats { display:flex; gap:16px; margin-bottom:16px; }
+.com-stats .cs-item { flex:1; text-align:center; padding:12px; border-radius:var(--radius); background:var(--surface2); }
+.com-stats .cs-item .cs-num { font-size:24px; font-weight:700; font-family:var(--font-display); }
+.com-stats .cs-item .cs-label { font-size:12px; color:var(--text-muted); }
+
+.mood-bars { display:flex; flex-direction:column; gap:6px; }
+.mood-bar { display:flex; align-items:center; gap:8px; font-size:13px; }
+.mood-bar .mb-label { width:60px; color:var(--text-muted); }
+.mood-bar .mb-track { flex:1; height:6px; background:var(--surface3); border-radius:3px; overflow:hidden; }
+.mood-bar .mb-fill { height:100%; border-radius:3px; transition:width 0.5s var(--ease); }
+
+.jams-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.jam-card { padding:16px; border-radius:var(--radius); background:var(--surface2); border:1px solid var(--border); }
+.jam-card .jam-status { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:8px; }
+.jam-card .jam-status .live-dot { width:8px; height:8px; border-radius:50%; background:#4CAF50; animation:pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+.jam-card .jam-title { font-weight:600; font-size:15px; margin-bottom:4px; }
+.jam-card .jam-listeners { font-size:13px; color:var(--text-muted); }
+
+.retos-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.reto-card { padding:16px; border-radius:var(--radius); background:var(--surface2); border:1px solid var(--border); }
+.reto-card .reto-dot { width:32px; height:32px; border-radius:8px; margin-bottom:6px; }
+.reto-card .reto-title { font-weight:600; font-size:15px; margin-bottom:4px; }
+.reto-card .reto-desc { font-size:13px; color:var(--text-muted); margin-bottom:8px; }
+.reto-card .reto-footer { display:flex; align-items:center; justify-content:space-between; }
+.reto-card .reto-footer .reto-count { font-size:12px; color:var(--text-dim); }
+.reto-card .reto-footer .reto-btn { padding:6px 14px; border-radius:20px; background:var(--accent); color:#1a1c20; font-size:12px; font-weight:600; }
+
+.banner-ayuda {
+  padding:20px 24px; border-radius:var(--radius);
+  background:rgba(230,57,70,0.1); border:1px solid rgba(230,57,70,0.3);
+  display:flex; align-items:center; gap:16px; margin-bottom:32px;
+}
+.banner-ayuda .ba-icon { width:40px; height:40px; border-radius:50%; background:rgba(230,57,70,0.3); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; font-size:18px; color:#E63946; flex-shrink:0; }
+.banner-ayuda .ba-text { flex:1; }
+.banner-ayuda .ba-text h3 { font-size:18px; }
+.banner-ayuda .ba-text p { font-size:14px; color:var(--text-muted); }
+.banner-ayuda .ba-btn { padding:10px 20px; border-radius:20px; background:#E63946; color:#fff; font-weight:600; font-size:14px; }
+.articulos-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.article-card { padding:16px; border-radius:var(--radius); background:var(--surface2); border:1px solid var(--border); cursor:pointer; transition:transform 0.2s; display:block; color:var(--text); }
+.article-card:hover { transform:translateY(-2px); }
+a.article-card { text-decoration:none; }
+a.article-card:hover { color:var(--text); }
+.article-card .ac-thumb { width:100%; height:80px; border-radius:var(--radius-sm); margin-bottom:10px; display:flex; align-items:center; justify-content:center; }
+.article-card .ac-thumb .ac-thumb-bar { width:28px; height:28px; border-radius:6px; }
+.article-card .ac-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:500; margin-bottom:6px; }
+.article-card .ac-title { font-weight:600; font-size:14px; margin-bottom:4px; }
+.article-card .ac-excerpt { font-size:13px; color:var(--text-muted); }
+.article-card .ac-read { font-size:12px; color:var(--text-dim); margin-top:6px; }
+
+.acerca-hero { text-align:center; padding:40px 0; }
+.acerca-hero .ah-symbol { font-family:var(--font-display); font-size:48px; margin-bottom:12px; color:var(--accent); }
+.acerca-hero h1 { font-size:2.2rem; margin-bottom:8px; }
+.acerca-hero p { color:var(--text-muted); font-size:16px; max-width:500px; margin:0 auto; }
+
+.about-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:32px; }
+.about-card { padding:20px; border-radius:var(--radius); background:var(--surface2); border:1px solid var(--border); }
+.about-card .ac-symbol { font-family:var(--font-display); font-size:28px; margin-bottom:8px; color:var(--accent); }
+.about-card h3 { font-size:18px; margin-bottom:6px; }
+.about-card p { font-size:14px; color:var(--text-muted); line-height:1.7; }
+
+.team-row { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+.team-card { text-align:center; }
+.team-card .tc-av { width:56px; height:56px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; margin:0 auto 8px; border:2px solid var(--border); transition:border-color 0.3s var(--ease); }
+.team-card:hover .tc-av { border-color:var(--accent); }
+.team-card .tc-name { font-weight:600; font-size:14px; }
+.team-card .tc-role { font-size:12px; color:var(--text-muted); }
+
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px);
+  display:none; align-items:center; justify-content:center; z-index:999; animation:fadeIn 0.3s var(--ease);
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border-radius:var(--radius); padding:32px; max-width:480px;
+  width:90%; max-height:80vh; overflow-y:auto; animation:slideUp 0.3s var(--ease);
+  border:1px solid var(--border);
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.modal h2 { font-size:22px; margin-bottom:8px; }
+.modal p { color:var(--text-muted); font-size:14px; margin-bottom:12px; line-height:1.7; }
+.modal .help-line { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:var(--radius-sm); background:var(--surface2); margin-bottom:8px; font-size:14px; }
+.modal .help-line .hl-num { font-weight:600; color:var(--text); }
+.modal .help-line .hl-name { color:var(--text-muted); font-size:13px; }
+.modal .modal-close { margin-top:16px; padding:10px 24px; border-radius:20px; background:var(--surface3); color:var(--text); font-size:14px; font-weight:500; }
+
+#toast {
+  position:fixed; bottom:90px; left:20px; z-index:9999;
+  padding:10px 18px; border-radius:12px; background:var(--surface2); border:1px solid var(--border);
+  font-size:14px; color:var(--text); display:flex; align-items:center; gap:8px;
+  transform:translateY(20px); opacity:0; transition:all 0.3s var(--ease); pointer-events:none;
+}
+#toast.show { transform:translateY(0); opacity:1; }
+
+.share-textarea { width:100%; padding:12px; border-radius:var(--radius-sm); background:var(--surface2); border:1px solid var(--border); color:var(--text); font-size:14px; resize:vertical; min-height:80px; margin-bottom:12px; }
+
+@media (max-width:1200px) {
+  .right-panel { display:none; }
+  .player-right { display:none; }
+  .player-left { width:auto; }
+}
+@media (max-width:900px) {
+  .header-nav .nav-tab { padding:6px 10px; font-size:12px; }
+  aside { width:60px; overflow:hidden; }
+  aside .sidebar-section h4, .sidebar-menu .side-item span, .mood-quick, .friends-list { display:none; }
+  .sidebar-menu .side-item { justify-content:center; padding:10px; }
+  .testimonios { grid-template-columns:1fr; }
+  .about-grid { grid-template-columns:1fr; }
+  .jams-grid, .retos-grid { grid-template-columns:1fr; }
+  .articulos-grid { grid-template-columns:1fr; }
+  .song-grid { grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); }
+  .mood-selector-grid { grid-template-columns:repeat(2,1fr); }
+}
+</style>
+</head>
+<body class="theme-calma">
+<div id="app">
+  <header>
+    <div class="logo">
+      <svg class="svg-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 15V9a11 11 0 0 1 22 0v6" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="4" y="13" width="4.5" height="8" rx="1.5" fill="var(--accent)" opacity="0.85"/>
+        <rect x="4.8" y="14.5" width="2.9" height="3" rx="0.8" fill="#1a1c20" opacity="0.25"/>
+        <rect x="27.5" y="13" width="4.5" height="8" rx="1.5" fill="var(--accent)" opacity="0.85"/>
+        <rect x="28.3" y="14.5" width="2.9" height="3" rx="0.8" fill="#1a1c20" opacity="0.25"/>
+        <path d="M18 28C10 22 4 14 7 9 9 5 14 4 18 8 22 4 27 5 29 9 32 14 26 22 18 28z" stroke="var(--accent)" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M18 25C12 20 7 14 9 10 10 7 14 6 18 9 22 6 26 7 27 10 29 14 24 20 18 25z" fill="var(--accent)" opacity="0.4"/>
+      </svg>
+      <span>Apapacho Sound</span>
+    </div>
+    <div class="header-nav">
+      <button class="nav-tab active" data-page="inicio">Inicio</button>
+      <button class="nav-tab" data-page="explorar">Explorar</button>
+      <button class="nav-tab" data-page="perfil">Mi Apapacho</button>
+      <button class="nav-tab" data-page="comunidad">Comunidad</button>
+      <button class="nav-tab" data-page="recursos">Recursos</button>
+      <button class="nav-tab" data-page="acerca">Acerca de</button>
+    </div>
+    <div class="header-actions">
+      <div class="notif"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><span class="dot"></span></div>
+      <span class="search-btn"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+      <div class="avatar" title="Usuario">D</div>
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <aside>
+      <div class="sidebar-section">
+        <h4>Menu</h4>
+        <div class="sidebar-menu">
+          <div class="side-item active" onclick="navigate('inicio')"><span>Inicio</span></div>
+          <div class="side-item" onclick="navigate('explorar')"><span>Explorar</span></div>
+          <div class="side-item" onclick="navigate('perfil')"><span>Mi Apapacho</span></div>
+          <div class="side-item" onclick="navigate('comunidad')"><span>Comunidad</span></div>
+          <div class="side-item" onclick="navigate('recursos')"><span>Recursos</span></div>
+          <div class="side-item" onclick="navigate('acerca')"><span>Acerca de</span></div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h4>Como te sientes?</h4>
+        <div class="mood-quick">
+          <div class="mood-pill-sm" onclick="filterEmotion('alegria')"><span class="dot" style="background:#FFD166"></span>Alegria</div>
+          <div class="mood-pill-sm" onclick="filterEmotion('tristeza')"><span class="dot" style="background:#4a9eca"></span>Tristeza</div>
+          <div class="mood-pill-sm" onclick="filterEmotion('calma')"><span class="dot" style="background:#A8E6CF"></span>Calma</div>
+          <div class="mood-pill-sm" onclick="filterEmotion('amor')"><span class="dot" style="background:#F4A261"></span>Amor</div>
+          <div class="mood-pill-sm" onclick="filterEmotion('enojo')"><span class="dot" style="background:#E63946"></span>Enojo</div>
+          <div class="mood-pill-sm" onclick="filterEmotion('miedo')"><span class="dot" style="background:#9b7fd4"></span>Miedo</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h4>Amigos en linea</h4>
+        <div class="friends-list">
+          <div class="fr"><div class="av">L<span class="online"></span></div><span class="fname">Luis</span></div>
+          <div class="fr"><div class="av">M<span class="online"></span></div><span class="fname">Mariana</span></div>
+          <div class="fr"><div class="av">C<span class="online"></span></div><span class="fname">Carlos</span></div>
+          <div class="fr"><div class="av">A<span class="online"></span></div><span class="fname">Ana</span></div>
+          <div class="fr"><div class="av">S<span class="online"></span></div><span class="fname">Sofia</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- INICIO -->
+      <div id="page-inicio" class="page active">
+        <div class="hero">
+          <div class="hero-blob"></div>
+          <div class="hero-badge">Programa de Conciencia Social</div>
+          <h1>Para que tu <i>corazon</i> nunca se sienta solo</h1>
+          <p class="hero-sub">Un espacio seguro donde la musica se convierte en abrazo. Regula tus emociones, encuentra comunidad y sientete acompanado.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" onclick="navigate('explorar')">Comparte tu cancion</button>
+            <button class="secondary-btn" onclick="navigate('comunidad')">Ver comunidad</button>
+          </div>
+        </div>
+
+        <div class="event-banner" style="--accent:#a855f7;--accent-glow:#a855f722">
+          <div class="eb-icon"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-5a9 9 0 0 1 18 0v5"/><rect x="2" y="14" width="5" height="8" rx="1.5"/><rect x="19" y="14" width="5" height="8" rx="1.5"/></svg></div>
+          <div class="eb-body">
+            <div class="eb-title">Listening Party de todas las playlists</div>
+            <div class="eb-desc">
+              28 de mayo de 2026 ~ 7:00-9:00 a.m. ~
+              Facultad de Ciencias Politicas y Sociales, area verde &quot;el pantano&quot;
+              ~ <strong>Charla informativa</strong> sobre musica e impacto emocional
+            </div>
+          </div>
+          <div class="eb-cta"><span class="eb-btn">Asistire</span></div>
+        </div>
+
+        <h3 class="section-title">Como te sientes hoy? <span class="sub">Selecciona tu estado de animo</span></h3>
+        <div class="mood-row">
+          <div class="mood-pill" onclick="filterEmotion('alegria')"><span class="mdot" style="background:#FFD166"></span>Alegria</div>
+          <div class="mood-pill" onclick="filterEmotion('tristeza')"><span class="mdot" style="background:#4a9eca"></span>Tristeza</div>
+          <div class="mood-pill" onclick="filterEmotion('calma')"><span class="mdot" style="background:#A8E6CF"></span>Calma</div>
+          <div class="mood-pill" onclick="filterEmotion('amor')"><span class="mdot" style="background:#F4A261"></span>Amor</div>
+          <div class="mood-pill" onclick="filterEmotion('enojo')"><span class="mdot" style="background:#E63946"></span>Enojo</div>
+          <div class="mood-pill" onclick="filterEmotion('miedo')"><span class="mdot" style="background:#9b7fd4"></span>Miedo</div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#FFD166"></span><h3>Alegria</h3></div>
+          <div class="carousel">
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://music.apple.com/mx/playlist/bohemias/pl.u-8aAVZ5bUvRV8PaK" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">Apple Music</div>
+              <div class="pl-title">Bohemias</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://music.apple.com/mx/playlist/cumbia/pl.u-GgA5eYbCoqWNR8K" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">Apple Music</div>
+              <div class="pl-title">Cumbia</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://music.apple.com/mx/playlist/hehehehe/pl.u-jV89b79CDY05vqy" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">Apple Music</div>
+              <div class="pl-title">hehehehe</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://music.youtube.com/playlist?list=PLWDjyl9OO3SNQLw1PCh1w7-lCzDkn7uS3&feature=share" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">YT Music</div>
+              <div class="pl-title">BRAIN BUSTER</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://music.apple.com/mx/playlist/charmolypi/pl.u-9N9LXA4ux3KMl74" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">Apple Music</div>
+              <div class="pl-title">charmolypi</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)" href="https://open.spotify.com/playlist/7tdRtmxIi2uiRZwp0R1cZX?si=tBx4w8S0RVmES7SNBdk-_g&pi=8UVShB9xSRu7V" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#FFD166"></div>
+              <div class="pl-platform">Spotify</div>
+              <div class="pl-title">x la ciudad</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#4a9eca"></span><h3>Tristeza</h3></div>
+          <div class="carousel">
+            <a class="playlist-card" style="background:linear-gradient(135deg,#4a9eca22,#1a1c20)" href="https://open.spotify.com/playlist/0UMoRLrNuNnsRfOqriN5U1?si=UVebHwCURRqqyyHPQnhHGA&pi=XIykVCQOSYGjx" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#4a9eca"></div>
+              <div class="pl-platform">Spotify</div>
+              <div class="pl-title">jajajaja</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#A8E6CF"></span><h3>Calma</h3></div>
+          <div class="carousel">
+            <a class="playlist-card" style="background:linear-gradient(135deg,#A8E6CF22,#1a1c20)" href="https://music.youtube.com/playlist?list=PLWDjyl9OO3SMT3vXGVX15v8WKab3ch4dQ&feature=share" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#A8E6CF"></div>
+              <div class="pl-platform">YT Music</div>
+              <div class="pl-title">OKAY</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#A8E6CF22,#1a1c20)" href="https://open.spotify.com/playlist/5q4ZHY0BAEbRBvBXXNTCjj?si=F5T0AFP6RGWooCb2b1gaSQ&pi=8LdFvM8bQiyMl" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#A8E6CF"></div>
+              <div class="pl-platform">Spotify</div>
+              <div class="pl-title">Calma</div>
+            </a>
+            <a class="playlist-card" style="background:linear-gradient(135deg,#A8E6CF22,#1a1c20)" href="https://open.spotify.com/playlist/0dMs03CPQvStMLUopc8Emz?si=iGO0x5F2TP2S75Yl76QFhw&pi=7JnGYGdGTlm5z" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#A8E6CF"></div>
+              <div class="pl-platform">Spotify</div>
+              <div class="pl-title">para jugar</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#F4A261"></span><h3>Amor</h3></div>
+          <div class="carousel">
+            <a class="playlist-card" style="background:linear-gradient(135deg,#F4A26122,#1a1c20)" href="https://music.youtube.com/playlist?list=PLWDjyl9OO3SMiDfCkPq01tacZR-_MRBPY&si=f6nB1eHCXsZIse3L" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#F4A261"></div>
+              <div class="pl-platform">YT Music</div>
+              <div class="pl-title">Amor</div>
+            </a>
+          </div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#E63946"></span><h3>Enojo</h3></div>
+          <div class="carousel">
+            <div class="playlist-card" style="background:linear-gradient(135deg,#E6394622,#1a1c20);cursor:default;opacity:0.6">
+              <div class="pl-accent-line" style="background:#E63946"></div>
+              <div class="pl-platform">Proximamente</div>
+              <div class="pl-title">--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mood-carousel-section">
+          <div class="mc-header"><span class="mc-dot" style="background:#9b7fd4"></span><h3>Miedo</h3></div>
+          <div class="carousel">
+            <a class="playlist-card" style="background:linear-gradient(135deg,#9b7fd422,#1a1c20)" href="https://open.spotify.com/playlist/4yysafzfyGXf72C28u8mrH?si=5f7653a41fda4dd2" target="_blank" rel="noopener">
+              <div class="pl-accent-line" style="background:#9b7fd4"></div>
+              <div class="pl-platform">Spotify</div>
+              <div class="pl-title">Miedo</div>
+            </a>
+          </div>
+        </div>
+
+        <h3 class="section-title">Lo que nuestra comunidad dice <span class="sub">Testimonios reales</span></h3>
+        <div class="testimonios">
+          <div class="testimonial">
+            <div class="t-head"><div class="t-av">M</div><span class="t-name">Mariana</span></div>
+            <div class="t-text">"Apapacho Sound me ayudo a encontrar palabras para lo que sentia. La musica me abraza cuando mas lo necesito."</div>
+          </div>
+          <div class="testimonial">
+            <div class="t-head"><div class="t-av">C</div><span class="t-name">Carlos</span></div>
+            <div class="t-text">"Por mucho tiempo guarde mis emociones. Aqui aprendi que esta bien no estar bien, y que siempre hay alguien que escucha."</div>
+          </div>
+          <div class="testimonial">
+            <div class="t-head"><div class="t-av">A</div><span class="t-name">Ana</span></div>
+            <div class="t-text">"No sabia que la musica podia ser una herramienta tan poderosa para sanar. Este espacio me salvo en mis dias mas grises."</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLORAR -->
+      <div id="page-explorar" class="page">
+        <div class="hero" style="padding-bottom:16px">
+          <h1 style="font-size:1.8rem">Explorar canciones</h1>
+          <p class="hero-sub" style="font-size:14px">Encuentra la cancion que hable por ti en este momento</p>
+        </div>
+        <div class="filter-row" id="filterRow">
+          <button class="filter-btn active" data-filter="todas" onclick="filterEmotion('todas')">Todas</button>
+          <button class="filter-btn" data-filter="alegria" onclick="filterEmotion('alegria')" style="border-color:#FFD16644;color:#FFD166">Alegria</button>
+          <button class="filter-btn" data-filter="tristeza" onclick="filterEmotion('tristeza')" style="border-color:#4a9eca44;color:#4a9eca">Tristeza</button>
+          <button class="filter-btn" data-filter="calma" onclick="filterEmotion('calma')" style="border-color:#A8E6CF44;color:#A8E6CF">Calma</button>
+          <button class="filter-btn" data-filter="amor" onclick="filterEmotion('amor')" style="border-color:#F4A26144;color:#F4A261">Amor</button>
+          <button class="filter-btn" data-filter="enojo" onclick="filterEmotion('enojo')" style="border-color:#E6394644;color:#E63946">Enojo</button>
+          <button class="filter-btn" data-filter="miedo" onclick="filterEmotion('miedo')" style="border-color:#9b7fd444;color:#9b7fd4">Miedo</button>
+        </div>
+        <div class="song-grid" id="songGrid"></div>
+      </div>
+
+      <!-- PERFIL -->
+      <div id="page-perfil" class="page">
+        <div class="perfil-header">
+          <div class="pf-av"><span class="pf-initial">D</span></div>
+          <div class="pf-info">
+            <h2>Diego</h2>
+            <div class="pf-loc">Ciudad de Mexico, MX</div>
+            <div class="pf-stats"><span><strong>24</strong> canciones</span><span><strong>12</strong> amigos</span><span><strong>5</strong> playlists</span></div>
+          </div>
+        </div>
+
+        <div class="hoy-siento">Hoy me siento: <strong id="hoyMood">en calma</strong></div>
+        
+        <h3 class="section-title" style="font-size:18px;margin-bottom:12px">Como te sientes ahora?</h3>
+        <div class="mood-selector-grid">
+          <div class="mood-selector-card" onclick="selectMood(this,'alegria')"><div class="ms-dot" style="background:#FFD166"></div><div class="ms-name">Alegria</div></div>
+          <div class="mood-selector-card" onclick="selectMood(this,'tristeza')"><div class="ms-dot" style="background:#4a9eca"></div><div class="ms-name">Tristeza</div></div>
+          <div class="mood-selector-card selected" onclick="selectMood(this,'calma')"><div class="ms-dot" style="background:#A8E6CF"></div><div class="ms-name">Calma</div></div>
+          <div class="mood-selector-card" onclick="selectMood(this,'amor')"><div class="ms-dot" style="background:#F4A261"></div><div class="ms-name">Amor</div></div>
+          <div class="mood-selector-card" onclick="selectMood(this,'enojo')"><div class="ms-dot" style="background:#E63946"></div><div class="ms-name">Enojo</div></div>
+          <div class="mood-selector-card" onclick="selectMood(this,'miedo')"><div class="ms-dot" style="background:#9b7fd4"></div><div class="ms-name">Miedo</div></div>
+        </div>
+
+        <div style="margin-bottom:24px">
+          <button class="primary-btn" onclick="openShareModal()">Compartir mi estado</button>
+        </div>
+
+        <h3 class="section-title" style="font-size:18px;margin-bottom:12px">Mis canciones guardadas</h3>
+        <div class="saved-grid" id="savedGrid"></div>
+
+        <h3 class="section-title" style="font-size:18px;margin-bottom:12px">Mi red de amigos</h3>
+        <div class="amigos-red">
+          <div class="amigo-card"><div class="ac-av">L</div><div class="ac-info"><div class="ac-name">Luis</div><div class="ac-listening">Escuchando: Breathe</div></div><span class="ac-badge" style="background:#A8E6CF44;color:#A8E6CF">Calma</span></div>
+          <div class="amigo-card"><div class="ac-av">M</div><div class="ac-info"><div class="ac-name">Mariana</div><div class="ac-listening">Escuchando: Happy</div></div><span class="ac-badge" style="background:#FFD16644;color:#FFD166">Alegria</span></div>
+          <div class="amigo-card"><div class="ac-av">C</div><div class="ac-info"><div class="ac-name">Carlos</div><div class="ac-listening">Escuchando: Numb</div></div><span class="ac-badge" style="background:#4a9eca44;color:#4a9eca">Tristeza</span></div>
+          <div class="amigo-card"><div class="ac-av">A</div><div class="ac-info"><div class="ac-name">Ana</div><div class="ac-listening">Escuchando: Perfect</div></div><span class="ac-badge" style="background:#F4A26144;color:#F4A261">Amor</span></div>
+        </div>
+      </div>
+
+      <!-- COMUNIDAD -->
+      <div id="page-comunidad" class="page">
+        <div class="hero" style="padding-bottom:8px">
+          <h1 style="font-size:1.8rem">Comunidad</h1>
+          <p class="hero-sub" style="font-size:14px">No estas solo. Aqui compartimos, escuchamos y sanamos juntos.</p>
+        </div>
+
+        <div class="com-stats">
+          <div class="cs-item"><div class="cs-num" id="onlineCount">2,847</div><div class="cs-label">personas en Apapacho ahora</div></div>
+          <div class="cs-item"><div class="cs-num">12</div><div class="cs-label">conversaciones activas</div></div>
+          <div class="cs-item"><div class="cs-num">89%</div><div class="cs-label">se sintieron acompanados</div></div>
+        </div>
+
+        <div class="mood-bars" style="margin-bottom:20px">
+          <div class="mood-bar"><span class="mb-label">Alegria</span><div class="mb-track"><div class="mb-fill" style="width:45%;background:#FFD166"></div></div></div>
+          <div class="mood-bar"><span class="mb-label">Tristeza</span><div class="mb-track"><div class="mb-fill" style="width:30%;background:#4a9eca"></div></div></div>
+          <div class="mood-bar"><span class="mb-label">Calma</span><div class="mb-track"><div class="mb-fill" style="width:55%;background:#A8E6CF"></div></div></div>
+          <div class="mood-bar"><span class="mb-label">Amor</span><div class="mb-track"><div class="mb-fill" style="width:40%;background:#F4A261"></div></div></div>
+          <div class="mood-bar"><span class="mb-label">Enojo</span><div class="mb-track"><div class="mb-fill" style="width:20%;background:#E63946"></div></div></div>
+          <div class="mood-bar"><span class="mb-label">Miedo</span><div class="mb-track"><div class="mb-fill" style="width:15%;background:#9b7fd4"></div></div></div>
+        </div>
+
+        <div class="com-tabs">
+          <button class="com-tab active" onclick="switchComTab(this,'feed')">Feed</button>
+          <button class="com-tab" onclick="switchComTab(this,'foro')">Foro</button>
+          <button class="com-tab" onclick="switchComTab(this,'jams')">Jams</button>
+          <button class="com-tab" onclick="switchComTab(this,'retos')">Retos Semanales</button>
+        </div>
+
+        <div id="com-feed" class="com-content active">
+          <div class="post-card">
+            <div class="pc-head"><div class="pc-av">M</div><span class="pc-name">Mariana</span><span class="pc-badge" style="background:#FFD16644;color:#FFD166">Alegria</span><span class="pc-time">hace 20 min</span></div>
+            <div class="pc-text">Hoy desperte con el sol entrando por la ventana y senti que todo iba a estar bien. Quiero compartir esta cancion que me llena el corazon.</div>
+            <div class="pc-song"><div class="ps-dot" style="background:#FFD166"></div><div class="ps-info"><div class="ps-title">Happy</div><div class="ps-artist">Pharrell Williams</div></div><div class="ps-play" onclick="playSong('Happy','Pharrell Williams','alegria','#FFD166')">></div></div>
+            <div class="pc-actions"><span onclick="showToast()">Dar apapacho (12)</span><span>Comentar (3)</span><span>Compartir</span></div>
+          </div>
+          <div class="post-card">
+            <div class="pc-head"><div class="pc-av">C</div><span class="pc-name">Carlos</span><span class="pc-badge" style="background:#4a9eca44;color:#4a9eca">Tristeza</span><span class="pc-time">hace 1 hora</span></div>
+            <div class="pc-text">No ha sido una semana facil. A veces el silencio pesa mas de lo que deberia. Pero esta cancion me recuerda que no estoy solo.</div>
+            <div class="pc-song"><div class="ps-dot" style="background:#4a9eca"></div><div class="ps-info"><div class="ps-title">Creep</div><div class="ps-artist">Radiohead</div></div><div class="ps-play" onclick="playSong('Creep','Radiohead','tristeza','#4a9eca')">></div></div>
+            <div class="pc-actions"><span onclick="showToast()">Dar apapacho (24)</span><span>Comentar (7)</span><span>Compartir</span></div>
+          </div>
+          <div class="post-card">
+            <div class="pc-head"><div class="pc-av">A</div><span class="pc-name">Ana</span><span class="pc-badge" style="background:#F4A26144;color:#F4A261">Amor</span><span class="pc-time">hace 2 horas</span></div>
+            <div class="pc-text">A veces el amor propio tambien duele. Pero sanar es un acto de valentia. Esta va dedicada a todos los que estan aprendiendo a quererse.</div>
+            <div class="pc-song"><div class="ps-dot" style="background:#F4A261"></div><div class="ps-info"><div class="ps-title">Perfect</div><div class="ps-artist">Ed Sheeran</div></div><div class="ps-play" onclick="playSong('Perfect','Ed Sheeran','amor','#F4A261')">></div></div>
+            <div class="pc-actions"><span onclick="showToast()">Dar apapacho (18)</span><span>Comentar (5)</span><span>Compartir</span></div>
+          </div>
+          <div class="post-card">
+            <div class="pc-head"><div class="pc-av">L</div><span class="pc-name">Luis</span><span class="pc-badge" style="background:#A8E6CF44;color:#A8E6CF">Calma</span><span class="pc-time">hace 3 horas</span></div>
+            <div class="pc-text">Respira profundo. Suelta lo que no te sirve. Hoy elijo la paz. Esta cancion es mi refugio cuando el mundo se siente ruidoso.</div>
+            <div class="pc-song"><div class="ps-dot" style="background:#A8E6CF"></div><div class="ps-info"><div class="ps-title">Weightless</div><div class="ps-artist">Marconi Union</div></div><div class="ps-play" onclick="playSong('Weightless','Marconi Union','calma','#A8E6CF')">></div></div>
+            <div class="pc-actions"><span onclick="showToast()">Dar apapacho (31)</span><span>Comentar (9)</span><span>Compartir</span></div>
+          </div>
+        </div>
+
+        <div id="com-foro" class="com-content">
+          <div style="padding:40px;text-align:center;color:var(--text-muted)">
+            <div style="font-family:var(--font-display);font-size:48px;margin-bottom:12px;color:var(--accent)">~</div>
+            <h3 style="font-size:18px;margin-bottom:8px">Foro de conversacion</h3>
+            <p>Pronto podras conversar con otros miembros de la comunidad en tiempo real. Muy pronto.</p>
+          </div>
+        </div>
+
+        <div id="com-jams" class="com-content">
+          <div class="jams-grid">
+            <div class="jam-card"><div class="jam-status"><span class="live-dot"></span> En vivo</div><div class="jam-title">Noche de Chill</div><div class="jam-listeners"><strong>47</strong> personas escuchando</div></div>
+            <div class="jam-card"><div class="jam-status"><span class="live-dot"></span> En vivo</div><div class="jam-title">Catarsis Colectiva</div><div class="jam-listeners"><strong>23</strong> personas escuchando</div></div>
+            <div class="jam-card"><div class="jam-status">Programado</div><div class="jam-title">Amanecer Musical</div><div class="jam-listeners">Manana 6:00 AM · <strong>12</strong> apuntados</div></div>
+          </div>
+        </div>
+
+        <div id="com-retos" class="com-content">
+          <div class="retos-grid">
+            <div class="reto-card"><div class="reto-dot" style="background:#FFD166"></div><div class="reto-title">Diario de emociones</div><div class="reto-desc">Escribe 3 cosas que sentiste hoy y asignales una cancion</div><div class="reto-footer"><span class="reto-count">128 participantes</span><button class="reto-btn">Participar</button></div></div>
+            <div class="reto-card"><div class="reto-dot" style="background:#A8E6CF"></div><div class="reto-title">Playlist del dia</div><div class="reto-desc">Crea una playlist de 5 canciones que reflejen tu estado de animo</div><div class="reto-footer"><span class="reto-count">94 participantes</span><button class="reto-btn">Participar</button></div></div>
+            <div class="reto-card"><div class="reto-dot" style="background:#F4A261"></div><div class="reto-title">Comparte un abrazo</div><div class="reto-desc">Recomiendale una cancion a alguien de la comunidad que la necesite</div><div class="reto-footer"><span class="reto-count">76 participantes</span><button class="reto-btn">Participar</button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECURSOS -->
+      <div id="page-recursos" class="page">
+        <div class="banner-ayuda">
+          <div class="ba-icon">!</div>
+          <div class="ba-text"><h3>No estas solo, hay personas que quieren escucharte</h3><p>Si estas pasando por un momento dificil, hay ayuda profesional disponible 24/7.</p></div>
+          <button class="ba-btn" onclick="openModal()">Pedir ayuda ahora</button>
+        </div>
+
+        <h3 class="section-title" style="font-size:18px;margin-bottom:12px">Articulos que pueden ayudarte <span class="sub">Informacion y herramientas para tu bienestar</span></h3>
+        <div class="articulos-grid">
+          <a class="article-card" href="https://journals.sagepub.com/doi/10.1177/20592043261418593" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#FFD16622,#1a1c20)"><div class="ac-thumb-bar" style="background:#FFD166"></div></div><span class="ac-badge" style="background:#FFD16644;color:#FFD166">Alegria</span><div class="ac-title">Como identificar tus emociones</div><div class="ac-excerpt">Aprende a nombrar lo que sientes y por que es importante</div><div class="ac-read">5 min de lectura</div></a>
+          <a class="article-card" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12013341/" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#4a9eca22,#1a1c20)"><div class="ac-thumb-bar" style="background:#4a9eca"></div></div><span class="ac-badge" style="background:#4a9eca44;color:#4a9eca">Tristeza</span><div class="ac-title">Musicoterapia para principiantes</div><div class="ac-excerpt">Como usar la musica para regular tu estado de animo</div><div class="ac-read">7 min de lectura</div></a>
+          <a class="article-card" href="https://www.researchgate.net/publication/348501645_Everyday_Crying_Over_Music_A_Survey" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#A8E6CF22,#1a1c20)"><div class="ac-thumb-bar" style="background:#A8E6CF"></div></div><span class="ac-badge" style="background:#A8E6CF44;color:#A8E6CF">Calma</span><div class="ac-title">Ejercicios de respiracion guiada</div><div class="ac-excerpt">Tecnicas simples para encontrar paz en momentos de ansiedad</div><div class="ac-read">4 min de lectura</div></a>
+          <a class="article-card" href="https://doi.org/10.31234/osf.io/57zkh_v1" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#F4A26122,#1a1c20)"><div class="ac-thumb-bar" style="background:#F4A261"></div></div><span class="ac-badge" style="background:#F4A26144;color:#F4A261">Amor</span><div class="ac-title">El poder del amor propio</div><div class="ac-excerpt">Guia practica para cultivar una relacion saludable contigo mismo</div><div class="ac-read">6 min de lectura</div></a>
+          <a class="article-card" href="https://journals.sagepub.com/doi/10.1177/03057356231212362" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#E6394622,#1a1c20)"><div class="ac-thumb-bar" style="background:#E63946"></div></div><span class="ac-badge" style="background:#E6394644;color:#E63946">Enojo</span><div class="ac-title">Manejo saludable del enojo</div><div class="ac-excerpt">Transforma tu energia emocional sin reprimirte</div><div class="ac-read">5 min de lectura</div></a>
+          <a class="article-card" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10330657/" target="_blank" rel="noopener"><div class="ac-thumb" style="background:linear-gradient(135deg,#9b7fd422,#1a1c20)"><div class="ac-thumb-bar" style="background:#9b7fd4"></div></div><span class="ac-badge" style="background:#9b7fd444;color:#9b7fd4">Miedo</span><div class="ac-title">Enfrentando tus miedos</div><div class="ac-excerpt">Estrategias para reconocer y trabajar con el miedo</div><div class="ac-read">6 min de lectura</div></a>
+        </div>
+      </div>
+
+      <!-- ACERCA DE -->
+      <div id="page-acerca" class="page">
+        <div class="acerca-hero">
+          <div class="ah-symbol">+</div>
+          <h1>Apapacho Sound</h1>
+          <p>Para que tu corazon nunca se sienta solo</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card"><div class="ac-symbol">~</div><h3>Mision</h3><p>Crear un espacio digital seguro donde jovenes mexicanos y latinos puedan usar la musica como herramienta de regulacion emocional y acompanamiento comunitario.</p></div>
+          <div class="about-card"><div class="ac-symbol">*</div><h3>Vision</h3><p>Un mundo donde la salud mental sea parte natural de la conversacion diaria y nadie sienta que debe enfrentar sus emociones en soledad.</p></div>
+          <div class="about-card"><div class="ac-symbol">.</div><h3>Enfoque</h3><p>Combinamos psicologia, musicoterapia y tecnologia digital para ofrecer herramientas accesibles, sin estigma y culturalmente relevantes.</p></div>
+          <div class="about-card"><div class="ac-symbol">+</div><h3>Valores</h3><p>Empatia, comunidad, autenticidad y valentia. Creemos en el poder transformador de sentirse acompanado.</p></div>
+        </div>
+
+        <h3 class="section-title" style="font-size:18px;text-align:center;margin-bottom:16px">Conoce al equipo</h3>
+        <div class="team-row">
+          <div class="team-card"><div class="tc-av">D</div><div class="tc-name">Diego</div><div class="tc-role">Fundador · Desarrollador</div></div>
+          <div class="team-card"><div class="tc-av">M</div><div class="tc-name">Maria</div><div class="tc-role">Directora de Arte</div></div>
+          <div class="team-card"><div class="tc-av">L</div><div class="tc-name">Laura</div><div class="tc-role">Psicologa Clinica</div></div>
+          <div class="team-card"><div class="tc-av">P</div><div class="tc-name">Pedro</div><div class="tc-role">Musicoterapeuta</div></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="right-panel" id="rightPanel">
+      <div class="rp-now">
+        <h4>Reproduciendo ahora</h4>
+        <div class="rp-cover" id="rpCover"><div class="grad-circle"></div></div>
+        <div style="text-align:center">
+          <div style="font-weight:600;font-size:15px" id="rpTitle">Selecciona una cancion</div>
+          <div style="font-size:13px;color:var(--text-muted)" id="rpArtist">--</div>
+        </div>
+      </div>
+      <div class="rp-queue">
+        <h4>Cola de reproduccion</h4>
+        <div id="rpQueue"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="player">
+    <div class="player-left">
+      <div class="p-cover" id="pCover"><div class="p-bar"></div></div>
+      <div class="p-info">
+        <div class="p-title" id="pTitle">Selecciona una cancion</div>
+        <div class="p-artist" id="pArtist">--</div>
+      </div>
+      <button class="p-heart" id="pHeart" onclick="toggleHeart()">&#9825;</button>
+    </div>
+    <div class="player-center">
+      <div class="player-controls">
+        <button onclick="toggleShuffle()" id="shuffleBtn">&#8644;</button>
+        <button onclick="prevSong()">&#9194;</button>
+        <button class="play-main" onclick="togglePlay()" id="playBtn"><svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="currentColor"/></svg></button>
+        <button onclick="nextSong()">&#9195;</button>
+        <button onclick="toggleRepeat()" id="repeatBtn">&#8634;</button>
+      </div>
+      <div class="player-progress">
+        <span class="time" id="currentTime">0:00</span>
+        <div class="progress-track" id="progressTrack" onclick="seekTo(event)">
+          <div class="progress-fill" id="progressFill"><div class="progress-thumb"></div></div>
+        </div>
+        <span class="time" id="totalTime">3:30</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      <input type="range" class="volume-slider" min="0" max="100" value="70" oninput="setVolume(this.value)">
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Lineas de ayuda</h2>
+    <p>Pedir ayuda es un acto de valentia. Aqui hay recursos gratuitos y confidenciales disponibles para ti 24/7.</p>
+    <div class="help-line"><div class="hl-num">SAPTEL: 55 5259-8121</div><div class="hl-name">Atencion psicologica telefonica</div></div>
+    <div class="help-line"><div class="hl-num">CONASAMA</div><div class="hl-name">Consejo Nacional de Salud Mental</div></div>
+    <div class="help-line"><div class="hl-num">Linea de la Vida: 800 911 2000</div><div class="hl-name">IMSS - Atencion en crisis</div></div>
+    <div class="help-line"><div class="hl-num">Crisis Text Line</div><div class="hl-name">Envia "HOLA" al 741741</div></div>
+    <p style="margin-top:12px;color:var(--text);font-weight:500">Pedir ayuda es un acto de valentia. No estas solo.</p>
+    <button class="modal-close" onclick="closeModal()">Cerrar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <h2>Compartir mi estado</h2>
+    <p>Cuentale a la comunidad como te sientes. No hay respuestas correctas o incorrectas, solo tu voz.</p>
+    <textarea class="share-textarea" id="shareText" placeholder="Hoy me siento... y quiero compartir que..."></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="primary-btn" onclick="publishShare()">Publicar en Feed</button>
+      <button class="modal-close" onclick="closeShareModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Apapacho enviado</div>
+
+<script>
+const songs = [
+  { title:'Breathe',           artist:'Pink Floyd',           mood:'calma',    duration:287 },
+  { title:'Weightless',        artist:'Marconi Union',        mood:'calma',    duration:482 },
+  { title:'River Flows In You',artist:'Yiruma',               mood:'calma',    duration:318 },
+  { title:'Creep',             artist:'Radiohead',            mood:'tristeza', duration:238 },
+  { title:'Numb',              artist:'Linkin Park',          mood:'tristeza', duration:188 },
+  { title:'Tusa',              artist:'Karol G & Nicki Minaj',mood:'tristeza', duration:202 },
+  { title:'Happy',             artist:'Pharrell Williams',    mood:'alegria',  duration:233 },
+  { title:'Legends Never Die', artist:'Against the Current',  mood:'alegria',  duration:205 },
+  { title:'Perfect',           artist:'Ed Sheeran',           mood:'amor',     duration:263 },
+  { title:'Besos',             artist:'Tainy & J Balvin',     mood:'amor',     duration:198 },
+  { title:'Runaway',           artist:'Kanye West',           mood:'enojo',    duration:267 },
+  { title:'Nightmare',         artist:'Billie Eilish',        mood:'miedo',    duration:205 },
+];
+
+const moodColors = {
+  alegria:  { hex: '#FFD166', fill: '#FFD16644' },
+  tristeza: { hex: '#4a9eca', fill: '#4a9eca44' },
+  calma:    { hex: '#A8E6CF', fill: '#A8E6CF44' },
+  amor:     { hex: '#F4A261', fill: '#F4A26144' },
+  enojo:    { hex: '#E63946', fill: '#E6394644' },
+  miedo:    { hex: '#9b7fd4', fill: '#9b7fd444' },
+};
+
+let currentPage = 'inicio';
+let currentSongIndex = 0;
+let isPlaying = false;
+let progressInterval = null;
+let currentProgress = 0;
+let isShuffle = false;
+let isRepeat = false;
+let likedSongs = new Set([0, 2, 6, 8]);
+let queue = songs.map((_, i) => i);
+let queueIndex = 0;
+let currentMood = 'calma';
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => { if (t.dataset.page === page) t.classList.add('active'); });
+}
+
+function setTheme(theme) {
+  if (theme === 'todas' || !theme) return;
+  document.body.className = 'theme-' + theme;
+  currentMood = theme;
+}
+
+function filterEmotion(mood) {
+  setTheme(mood);
+  document.querySelectorAll('#filterRow .filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#filterRow .filter-btn').forEach(b => { if (b.dataset.filter === mood) b.classList.add('active'); });
+  if (mood === 'todas') {
+    document.querySelectorAll('.song-card').forEach(c => c.style.display = '');
+  } else {
+    document.querySelectorAll('.song-card').forEach(c => {
+      c.style.display = c.dataset.mood === mood ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('.mood-pill').forEach(p => p.classList.remove('active'));
+}
+
+function buildWaveform(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  for (let i = 0; i < 32; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const h = 4 + Math.random() * 24;
+    bar.style.height = h + 'px';
+    bar.style.animationDelay = (i * 0.03) + 's';
+    container.appendChild(bar);
+  }
+}
+
+function renderSongs() {
+  const grid = document.getElementById('songGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  songs.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'song-card';
+    card.dataset.mood = s.mood;
+    card.dataset.index = i;
+    const colors = moodColors[s.mood];
+    const wfId = 'wf-' + i;
+    card.innerHTML = `
+      <div class="s-cover" style="background:linear-gradient(135deg,${colors.hex}22,var(--surface))">
+        <div class="s-gradient-bar" style="background:${colors.hex};opacity:0.5"></div>
+        <div class="s-overlay" onclick="playSong('${s.title.replace(/'/g,"\\'")}','${s.artist.replace(/'/g,"\\'")}','${s.mood}','${colors.hex}')">&#9654;</div>
+      </div>
+      <div class="s-body">
+        <div class="s-title">${s.title}</div>
+        <div class="s-artist">${s.artist}</div>
+        <div class="waveform" id="${wfId}"></div>
+        <div class="s-footer">
+          <span class="emoji-badge" style="background:${colors.fill};color:${colors.hex}">${s.mood}</span>
+          <button class="heart-btn ${likedSongs.has(i) ? 'liked' : ''}" onclick="event.stopPropagation();toggleSongHeart(${i})">${likedSongs.has(i) ? '&#9829;' : '&#9825;'}</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+    buildWaveform(wfId);
+  });
+}
+
+function toggleSongHeart(index) {
+  if (likedSongs.has(index)) likedSongs.delete(index); else likedSongs.add(index);
+  renderSongs();
+  renderSaved();
+}
+
+function getCurrentSong() {
+  return songs[queue[queueIndex]];
+}
+
+function playSong(title, artist, mood, color) {
+  const idx = songs.findIndex(s => s.title === title && s.artist === artist);
+  if (idx >= 0) {
+    queue = songs.map((_, i) => i);
+    queueIndex = idx;
+    currentSongIndex = idx;
+  }
+  setTheme(mood);
+  isPlaying = true;
+  currentProgress = 0;
+
+  document.getElementById('pTitle').textContent = title;
+  document.getElementById('pArtist').textContent = artist;
+  document.getElementById('rpTitle').textContent = title;
+  document.getElementById('rpArtist').textContent = artist;
+
+  const song = songs[idx >= 0 ? idx : 0];
+  const dur = song ? song.duration : 210;
+  document.getElementById('totalTime').textContent = formatTime(dur);
+
+  updatePlayBtn();
+  startProgress();
+  updateQueueUI();
+
+  document.querySelectorAll('.song-card').forEach(c => c.classList.remove('playing'));
+  if (idx >= 0) {
+    const cards = document.querySelectorAll('.song-card');
+    if (cards[idx]) cards[idx].classList.add('playing');
+  }
+}
+
+function updatePlayBtn() {
+  const btn = document.getElementById('playBtn');
+  if (isPlaying) {
+    btn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/></svg>';
+  } else {
+    btn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" fill="currentColor"/></svg>';
+  }
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  updatePlayBtn();
+  if (isPlaying) startProgress(); else stopProgress();
+}
+
+function startProgress() {
+  stopProgress();
+  progressInterval = setInterval(() => {
+    if (isPlaying) {
+      currentProgress += 0.3;
+      const song = getCurrentSong();
+      const dur = song ? song.duration : 210;
+      const pct = Math.min((currentProgress / dur) * 100, 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('currentTime').textContent = formatTime(currentProgress);
+      if (currentProgress >= dur) {
+        nextSong();
+      }
+    }
+  }, 200);
+}
+
+function stopProgress() {
+  if (progressInterval) { clearInterval(progressInterval); progressInterval = null; }
+}
+
+function seekTo(e) {
+  const track = document.getElementById('progressTrack');
+  const rect = track.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const song = getCurrentSong();
+  const dur = song ? song.duration : 210;
+  currentProgress = pct * dur;
+  document.getElementById('progressFill').style.width = (pct * 100) + '%';
+  document.getElementById('currentTime').textContent = formatTime(currentProgress);
+}
+
+function nextSong() {
+  if (isShuffle) {
+    queueIndex = Math.floor(Math.random() * queue.length);
+  } else {
+    queueIndex = (queueIndex + 1) % queue.length;
+    if (queueIndex === 0 && !isRepeat) { isPlaying = false; stopProgress(); updatePlayBtn(); return; }
+  }
+  const s = getCurrentSong();
+  if (s) {
+    const colors = moodColors[s.mood];
+    playSong(s.title, s.artist, s.mood, colors.hex);
+  }
+}
+
+function prevSong() {
+  queueIndex = (queueIndex - 1 + queue.length) % queue.length;
+  const s = getCurrentSong();
+  if (s) {
+    const colors = moodColors[s.mood];
+    playSong(s.title, s.artist, s.mood, colors.hex);
+  }
+}
+
+function toggleShuffle() {
+  isShuffle = !isShuffle;
+  document.getElementById('shuffleBtn').style.color = isShuffle ? 'var(--accent)' : '';
+}
+
+function toggleRepeat() {
+  isRepeat = !isRepeat;
+  document.getElementById('repeatBtn').style.color = isRepeat ? 'var(--accent)' : '';
+}
+
+function setVolume(val) {}
+
+function toggleHeart() {
+  const btn = document.getElementById('pHeart');
+  btn.classList.toggle('liked');
+  btn.textContent = btn.classList.contains('liked') ? '\u2665' : '\u2661';
+}
+
+function selectMood(el, mood) {
+  document.querySelectorAll('.mood-selector-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const themeMap = { 'alegria':'alegria', 'tristeza':'tristeza', 'calma':'calma', 'amor':'amor', 'enojo':'enojo', 'miedo':'miedo' };
+  setTheme(themeMap[mood] || 'calma');
+  document.getElementById('hoyMood').textContent = 'en ' + mood;
+}
+
+function switchComTab(el, tab) {
+  document.querySelectorAll('.com-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.com-content').forEach(c => c.classList.remove('active'));
+  const target = document.getElementById('com-' + tab);
+  if (target) target.classList.add('active');
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function openShareModal() { document.getElementById('shareModal').classList.add('open'); }
+function closeShareModal() { document.getElementById('shareModal').classList.remove('open'); }
+
+function publishShare() {
+  const text = document.getElementById('shareText').value.trim();
+  if (!text) return;
+  closeShareModal();
+  document.getElementById('shareText').value = '';
+  showToast('Estado compartido en el feed');
+  navigate('comunidad');
+}
+
+let toastTimeout = null;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg || 'Apapacho enviado';
+  toast.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function updateQueueUI() {
+  const container = document.getElementById('rpQueue');
+  if (!container) return;
+  container.innerHTML = '';
+  queue.forEach((songIdx, qi) => {
+    const s = songs[songIdx];
+    if (!s) return;
+    const colors = moodColors[s.mood];
+    const item = document.createElement('div');
+    item.className = 'q-item' + (qi === queueIndex ? ' active' : '');
+    item.innerHTML = '<span class="q-num">' + (qi + 1) + '</span><span class="q-dot" style="background:' + colors.hex + '"></span><div class="q-info"><div class="q-title">' + s.title + '</div><div class="q-artist">' + s.artist + '</div></div>';
+    container.appendChild(item);
+  });
+}
+
+function renderSaved() {
+  const grid = document.getElementById('savedGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  likedSongs.forEach(idx => {
+    const s = songs[idx];
+    if (!s) return;
+    const colors = moodColors[s.mood];
+    const card = document.createElement('div');
+    card.className = 'saved-card';
+    card.innerHTML = '<div class="sc-dot" style="background:' + colors.hex + '"></div><div class="sc-info"><div class="sc-title">' + s.title + '</div><div class="sc-artist">' + s.artist + '</div></div>';
+    grid.appendChild(card);
+  });
+}
+
+let onlineBase = 2847;
+setInterval(() => {
+  onlineBase += Math.floor(Math.random() * 7) - 3;
+  onlineBase = Math.max(2800, Math.min(2900, onlineBase));
+  const el = document.getElementById('onlineCount');
+  if (el) el.textContent = onlineBase.toLocaleString();
+}, 8000);
+
+renderSongs();
+renderSaved();
+updateQueueUI();
+playSong('Weightless', 'Marconi Union', 'calma', '#A8E6CF');
+</script>
+</body>
+</html>
